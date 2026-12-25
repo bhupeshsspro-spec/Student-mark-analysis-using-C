@@ -1,0 +1,186 @@
+/*
+ * Student Marks Analysis System using Arrays
+ * Course: 26GE005 Problem Solving Using C
+ * Concepts: 1D arrays, loops, decision making, modular functions
+ */
+
+#include <stdio.h>
+
+#define MAX_STUDENTS 100
+
+/* ---------- Function Prototypes ---------- */
+int   inputMarks(float marks[], int n);
+void  displayMarks(const float marks[], int n);
+void  showStatistics(const float marks[], int n);
+void  showPassFail(const float marks[], int n);
+void  showGrades(const float marks[], int n);
+void  searchMark(const float marks[], int n);
+
+/* Reads and validates marks (0 to 100) for n students */
+int inputMarks(float marks[], int n)
+{
+    int i;
+    for (i = 0; i < n; i++) {
+        do {
+            printf("Enter marks for Student %d (0 - 100): ", i + 1);
+            if (scanf("%f", &marks[i]) != 1) {
+                while (getchar() != '\n'); /* clear invalid input */
+                marks[i] = -1;
+            }
+            if (marks[i] < 0 || marks[i] > 100) {
+                printf("Error: Marks must be between 0 and 100. Try again.\n");
+            }
+        } while (marks[i] < 0 || marks[i] > 100);
+    }
+    return 1;
+}
+
+/* Displays all student marks in a neat table */
+void displayMarks(const float marks[], int n)
+{
+    int i;
+    printf("\n----- STUDENT MARKS LIST -----\n");
+    printf("%-12s %10s\n", "Roll No.", "Marks");
+    printf("------------------------------\n");
+    for (i = 0; i < n; i++) {
+        printf("%-12d %10.2f\n", i + 1, marks[i]);
+    }
+    printf("------------------------------\n");
+}
+
+/* Calculates and prints sum, average, highest, and lowest marks */
+void showStatistics(const float marks[], int n)
+{
+    int i, highIdx = 0, lowIdx = 0;
+    float sum = 0.0f, avg;
+
+    for (i = 0; i < n; i++) {
+        sum += marks[i];
+        if (marks[i] > marks[highIdx]) {
+            highIdx = i;
+        }
+        if (marks[i] < marks[lowIdx]) {
+            lowIdx = i;
+        }
+    }
+    avg = sum / n;
+
+    printf("\n----- CLASS STATISTICS -----\n");
+    printf("Total Students : %d\n", n);
+    printf("Total Marks    : %.2f\n", sum);
+    printf("Class Average  : %.2f\n", avg);
+    printf("Highest Mark   : %.2f (Student %d)\n", marks[highIdx], highIdx + 1);
+    printf("Lowest Mark    : %.2f (Student %d)\n", marks[lowIdx], lowIdx + 1);
+    printf("----------------------------\n");
+}
+
+/* Counts pass (>= 40) and fail (< 40) students and calculates pass percentage */
+void showPassFail(const float marks[], int n)
+{
+    int i, passCount = 0, failCount = 0;
+    float passPercent;
+
+    for (i = 0; i < n; i++) {
+        if (marks[i] >= 40.0f) {
+            passCount++;
+        } else {
+            failCount++;
+        }
+    }
+    passPercent = ((float)passCount / n) * 100.0f;
+
+    printf("\n----- PASS / FAIL REPORT -----\n");
+    printf("Pass Mark      : 40.00\n");
+    printf("Passed         : %d\n", passCount);
+    printf("Failed         : %d\n", failCount);
+    printf("Pass Percent   : %.2f%%\n", passPercent);
+    printf("------------------------------\n");
+}
+
+/* Assigns grades to each student and shows grade distribution */
+void showGrades(const float marks[], int n)
+{
+    int i;
+    int o = 0, a = 0, b = 0, c = 0, f = 0;
+
+    printf("\n----- GRADE DISTRIBUTION -----\n");
+    printf("O (90-100) | A (80-89) | B (60-79) | C (40-59) | F (<40)\n");
+    for (i = 0; i < n; i++) {
+        if (marks[i] >= 90)      o++;
+        else if (marks[i] >= 80) a++;
+        else if (marks[i] >= 60) b++;
+        else if (marks[i] >= 40) c++;
+        else                     f++;
+    }
+    printf("   %3d     |   %3d     |   %3d     |   %3d     |   %3d\n", o, a, b, c, f);
+    printf("------------------------------\n");
+}
+
+/* Searches for a specific student's marks by Roll Number */
+void searchMark(const float marks[], int n)
+{
+    int roll;
+    printf("Enter Roll Number to search (1 to %d): ", n);
+    if (scanf("%d", &roll) != 1 || roll < 1 || roll > n) {
+        while (getchar() != '\n');
+        printf("Error: Invalid Roll Number.\n");
+        return;
+    }
+
+    printf("\n----- SEARCH RESULT -----\n");
+    printf("Roll No. : %d\n", roll);
+    printf("Marks    : %.2f\n", marks[roll - 1]);
+    printf("Status   : %s\n", (marks[roll - 1] >= 40.0f) ? "PASS" : "FAIL");
+    printf("-------------------------\n");
+}
+
+int main(void)
+{
+    float marks[MAX_STUDENTS];
+    int n = 0, choice, dataEntered = 0;
+
+    do {
+        printf("\n===== STUDENT MARKS ANALYSIS SYSTEM =====\n");
+        printf("1. Enter student marks\n");
+        printf("2. Display all marks\n");
+        printf("3. Show class statistics (Avg, High, Low)\n");
+        printf("4. Show Pass / Fail report\n");
+        printf("5. Show Grade distribution\n");
+        printf("6. Search student by Roll Number\n");
+        printf("7. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            while (getchar() != '\n');
+            printf("Invalid input. Please enter a number.\n");
+            continue;
+        }
+
+        if (choice >= 2 && choice <= 6 && !dataEntered) {
+            printf("Please enter student marks first (Option 1).\n");
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                printf("Enter number of students (1 to %d): ", MAX_STUDENTS);
+                if (scanf("%d", &n) != 1 || n < 1 || n > MAX_STUDENTS) {
+                    while (getchar() != '\n');
+                    printf("Error: Enter a valid count between 1 and %d.\n", MAX_STUDENTS);
+                } else {
+                    dataEntered = inputMarks(marks, n);
+                    printf("Marks recorded successfully!\n");
+                }
+                break;
+            case 2: displayMarks(marks, n);   break;
+            case 3: showStatistics(marks, n); break;
+            case 4: showPassFail(marks, n);   break;
+            case 5: showGrades(marks, n);     break;
+            case 6: searchMark(marks, n);     break;
+            case 7: printf("Thank you for using the system.\n"); break;
+            default: printf("Invalid choice. Try again.\n");
+        }
+    } while (choice != 7);
+
+    return 0;
+}
